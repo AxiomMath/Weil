@@ -1,7 +1,7 @@
 module
 
 public import Weil.Attr
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 public import Mathlib.Data.Int.ConditionallyCompleteOrder
 
 /-!

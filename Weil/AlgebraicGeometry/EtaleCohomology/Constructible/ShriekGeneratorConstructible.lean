@@ -62,7 +62,7 @@ namespace AlgebraicGeometry
 `AlgebraicGeometry.SmallEtale.isRightAdjointPushforward_moduleCat` at the module universe `u + 1`,
 where instance search cannot solve `max (u + 1) ?r = u + 1`. -/
 @[local instance]
-theorem SmallEtale.isRightAdjointPushforward_moduleCatSucc (B : BigEtaleSite.{u}) (Λ : Type)
+private theorem isRightAdjointPushforward_moduleCatType (B : BigEtaleSite.{u}) (Λ : Type)
     [CommRing Λ] {S T : B.Scheme} (f : T ⟶ S) :
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} Λ)
       (SmallEtale.topology B S.obj S.property)
@@ -73,7 +73,7 @@ theorem SmallEtale.isRightAdjointPushforward_moduleCatSucc (B : BigEtaleSite.{u}
 localizations of a small étale site admit sheafification:
 `AlgebraicGeometry.SmallEtale.hasWeakSheafifyOver_moduleCat` at the module universe `u + 1`. -/
 @[local instance]
-theorem SmallEtale.hasWeakSheafifyOver_moduleCatSucc (B : BigEtaleSite.{u}) (Λ : Type)
+private theorem hasWeakSheafifyOver_moduleCatType (B : BigEtaleSite.{u}) (Λ : Type)
     [CommRing Λ] (T : B.Scheme) (V : SmallEtale B T.obj T.property) :
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} Λ) :=
   SmallEtale.hasWeakSheafifyOver_moduleCat.{u, u + 1, 0} B Λ T V

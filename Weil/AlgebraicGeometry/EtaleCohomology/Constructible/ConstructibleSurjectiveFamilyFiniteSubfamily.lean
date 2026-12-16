@@ -31,8 +31,7 @@ objects.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasiCompact_of_isConstructibleSetSheaf`: a constructible sheaf of sets is
-  a quasi-compact object of the topos of sheaves of sets.
+* A constructible sheaf of sets is a quasi-compact object of the topos of sheaves of sets.
 * `AlgebraicGeometry.SmallEtale.exists_sieve_of_forall_exists_sheafFiber_map_eq`: a family which
   is surjective on all stalks at geometric points is locally surjective on sections.
 * `AlgebraicGeometry.SmallEtale.exists_sheafFiber_map_eq_of_exists_sieve`: the converse.
@@ -157,7 +156,7 @@ attribute [local instance 2000] Sheaf.instHasFiniteColimits
 scheme is a quasi-compact object of the topos of sheaves of sets: it receives an epimorphism from
 a finite coproduct of sheaves represented by quasi-compact étale objects, each of which is
 quasi-compact. -/
-theorem isQuasiCompact_of_isConstructibleSetSheaf (B : BigEtaleSite.{u}) (X : B.Scheme)
+private theorem isQuasiCompact_of_finite_representable_epi (B : BigEtaleSite.{u}) (X : B.Scheme)
     [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     {F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))}
     (hF : IsConstructibleSetSheaf B X F) : Sheaf.IsQuasiCompact F := by
@@ -224,7 +223,7 @@ theorem exists_finset_forall_exists_sheafFiber_map_eq_of_isConstructibleSetSheaf
       exact ⟨t, ht⟩
     obtain ⟨t', ht'⟩ := hmem
     exact ⟨S, t', ht'⟩
-  obtain ⟨T, hT, hTloc⟩ := isQuasiCompact_of_isConstructibleSetSheaf B X hF I' (fun S => G (c S))
+  obtain ⟨T, hT, hTloc⟩ := isQuasiCompact_of_finite_representable_epi B X hF I' (fun S => G (c S))
     φ' hloc
   refine ⟨hT.toFinset.image c, fun x a => ?_⟩
   refine SmallEtale.exists_sheafFiber_map_eq_of_exists_sieve φ (· ∈ hT.toFinset.image c)
