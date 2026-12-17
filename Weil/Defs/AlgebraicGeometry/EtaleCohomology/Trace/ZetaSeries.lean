@@ -4,6 +4,7 @@ public import Weil.Attr
 public import Weil.Defs.AlgebraicGeometry.EtaleCohomology.Trace.FieldValuedPointCount
 public import Weil.Definitions
 public import StacksFrontier.RingTheory.PowerSeries.LogDerivative
+public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
 
@@ -72,11 +73,11 @@ theorem constantCoeff_subst_exp {g : R⟦X⟧} (hg : constantCoeff g = 0) :
 
 /-- The logarithmic derivative of `exp g`, for `g` without constant term, is `t g'`. -/
 theorem logDerivative_subst_exp {g : R⟦X⟧} (hg : constantCoeff g = 0) :
-    logDerivative ((exp R).subst g) = X * d⁄dX R g := by
+    logDerivative ((exp R).subst g) = X * d⁄dX g := by
   have hs := HasSubst.of_constantCoeff_zero' hg
   rw [logDerivative, derivative_subst hs, derivative_exp]
   have h := mul_invOfUnit_one (constantCoeff_subst_exp hg)
-  linear_combination (X * d⁄dX R g) * h
+  linear_combination (X * d⁄dX g) * h
 
 end PowerSeries
 

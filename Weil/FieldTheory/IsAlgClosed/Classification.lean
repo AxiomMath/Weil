@@ -6,6 +6,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.NumberTheory.Padics.PadicNumbers
+public import Mathlib.RingTheory.Algebraic.Cardinality
 
 /-!
 # Extending complex embeddings to an algebraic closure of `ℚ_[p]`

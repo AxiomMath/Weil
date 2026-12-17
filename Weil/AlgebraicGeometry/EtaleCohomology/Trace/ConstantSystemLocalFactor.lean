@@ -1,6 +1,7 @@
 module
 
 public import Weil.Attr
+public import Mathlib.CategoryTheory.Elements
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.ConstantLAdicLFunction
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.LisseKernelTrace
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.LAdicSheaves.ConstantSystem
@@ -307,18 +308,18 @@ theorem geometricPointStalkMap_app_shriekFinal (a : GeometricPoint.Hom s s) :
       (shriekFinal B X R).obj = 𝟙 _ := by
   have hgerm : (geometricPointStalkMap B X.1 X.property a (ModuleCat.{u + 1} R)).app
       (shriekFinal B X R).obj (shriekFinalGerm B X R s) = shriekFinalGerm B X R s := by
-    have h := colimit.ι_pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+    have h := colimit.ι_pre ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
       (shriekFinal B X R).obj) (neighborhoodFunctor B X.1 X.property a).op
-      (op ⟨SmallEtale.final B X.1 X.property, geometricPointFinalLift B X s⟩)
+      (op { obj := SmallEtale.final B X.1 X.property, val := geometricPointFinalLift B X s })
     have e := ConcreteCategory.congr_hom h
       (moduleShriekConstantGenerator B X R (SmallEtale.final B X.1 X.property))
     have hj : ∀ y z : (geometricPointSitePoint B X.1 X.property s).fiber.obj
         (SmallEtale.final B X.1 X.property),
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-          (shriekFinal B X R).obj) (op ⟨SmallEtale.final B X.1 X.property, y⟩)).hom
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+          (shriekFinal B X R).obj) (op { obj := SmallEtale.final B X.1 X.property, val := y })).hom
             (moduleShriekConstantGenerator B X R (SmallEtale.final B X.1 X.property)) =
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-          (shriekFinal B X R).obj) (op ⟨SmallEtale.final B X.1 X.property, z⟩)).hom
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+          (shriekFinal B X R).obj) (op { obj := SmallEtale.final B X.1 X.property, val := z })).hom
             (moduleShriekConstantGenerator B X R (SmallEtale.final B X.1 X.property)) := by
       intro y z
       have := subsingleton_geometricPointFinalLift B X s
@@ -393,29 +394,28 @@ theorem stalkTransition_constantSystem_germ (s : GeometricPoint X.1) (n : ℕ) :
       shriekFinalGerm B X (ZMod (ℓ ^ (n + 1))) s := by
   let x : (geometricPointFiber B X.1 X.property s).obj (SmallEtale.final B X.1 X.property) :=
     geometricPointFinalLift B X s
-  have h : colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-          ((LAdicSheaf.constantSystem B X ℓ).level (n + 1)).obj)
-        (op ⟨SmallEtale.final B X.1 X.property, x⟩) ≫
+  let U := op ((geometricPointFiber B X.1 X.property s).elementsMk
+    (SmallEtale.final B X.1 X.property) x)
+  have h : colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+          ((LAdicSheaf.constantSystem B X ℓ).level (n + 1)).obj) U ≫
       finiteLevelStalkTransition B X ℓ (LAdicSheaf.constantSystem B X ℓ) s n =
       ((LAdicSheaf.constantSystem B X ℓ).transition n).hom.app
           (op (SmallEtale.final B X.1 X.property)) ≫
         (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
-          (colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-              ((LAdicSheaf.constantSystem B X ℓ).level n).obj)
-            (op ⟨SmallEtale.final B X.1 X.property, x⟩)) := by
+          (colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+              ((LAdicSheaf.constantSystem B X ℓ).level n).obj) U) := by
     rw [finiteLevelStalkTransition]
     erw [colimit.ι_map_assoc]
     congr 1
     exact ι_preservesColimitIso_inv (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-      ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-        ((LAdicSheaf.constantSystem B X ℓ).level n).obj) _
+      ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+        ((LAdicSheaf.constantSystem B X ℓ).level n).obj) U
   have e := ConcreteCategory.congr_hom h
     (moduleShriekConstantGenerator B X (ZMod (ℓ ^ (n + 1 + 1))) (SmallEtale.final B X.1 X.property))
   have e' : (finiteLevelStalkTransition B X ℓ (LAdicSheaf.constantSystem B X ℓ) s n).hom
       (shriekFinalGerm B X (ZMod (ℓ ^ (n + 1 + 1))) s) =
-      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
-          ((LAdicSheaf.constantSystem B X ℓ).level n).obj)
-            (op ⟨SmallEtale.final B X.1 X.property, x⟩)).hom
+      (colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+          ((LAdicSheaf.constantSystem B X ℓ).level n).obj) U).hom
         (((LAdicSheaf.shriekConstantTransition B X ℓ (SmallEtale.final B X.1 X.property) n).hom.app
           (op (SmallEtale.final B X.1 X.property))).hom
           (moduleShriekConstantGenerator B X (ZMod (ℓ ^ (n + 1 + 1)))

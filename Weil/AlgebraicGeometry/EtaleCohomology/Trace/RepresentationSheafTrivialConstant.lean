@@ -5,6 +5,8 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.Re
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.LAdicSheaves.ConstantSystem
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.RepresentationSheafRestrictionIsogeny
 public import Weil.Attr
+public import Weil.AlgebraicGeometry.EtaleCohomology.Duality.TrivialRepresentationDual
+public import Mathlib.CategoryTheory.Action.Basic
 
 /-!
 # The sheaf of the trivial representation is the constant ℓ-adic sheaf
@@ -207,10 +209,10 @@ theorem pow_nsmul_one_ne_zero {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (n : ℕ) :
 theorem bijective_smul_of_pow_nsmul_ne_zero {ℓ : ℕ} [Fact ℓ.Prime] {n : ℕ}
     (v : ULift.{w} (Fin 1 → ZMod (ℓ ^ (n + 1)))) (h : (ℓ ^ n : ℕ) • v ≠ 0) :
     Function.Bijective fun r : ZMod (ℓ ^ (n + 1)) => r • v := by
-  have hc : (ℓ ^ n : ℕ) • v.down 0 ≠ 0 := fun h0 => h (ULift.ext _ _ (funext fun i => by
+  have hc : (ℓ ^ n : ℕ) • v.down 0 ≠ 0 := fun h0 => h (ULift.ext (funext fun i => by
     rw [Subsingleton.elim i 0]; exact h0))
   have hu := isUnit_of_pow_nsmul_ne_zero _ hc
-  refine ⟨fun r r' hr => ?_, fun y => ⟨y.down 0 * ↑hu.unit⁻¹, ULift.ext _ _ (funext fun i => ?_)⟩⟩
+  refine ⟨fun r r' hr => ?_, fun y => ⟨y.down 0 * ↑hu.unit⁻¹, ULift.ext (funext fun i => ?_)⟩⟩
   · have := congrArg (fun z : ULift.{w} (Fin 1 → ZMod (ℓ ^ (n + 1))) => z.down 0) hr
     exact hu.mul_left_injective this
   · rw [Subsingleton.elim i 0]
@@ -289,7 +291,7 @@ theorem canonicalSectionsToFibre_injective
 theorem exists_canonicalSectionsToFibre_eq
     (A : (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
       (EtaleFundamentalGroup X.1 x)).FullSubcategory)
-    (a : A.obj.obj.obj.V) (ha : ∀ g, ConcreteCategory.hom (A.obj.obj.obj.ρ g) a = a) :
+    (a : A.obj.obj.obj.V) (ha : ∀ g, ConcreteCategory.hom (A.obj.obj.obj.ρ g).asHom a = a) :
     ∃ s, canonicalSectionsToFibre B X x A s = a := by
   set c := (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).counitIso.app A
   set σ := (finiteLocallyConstantAbelianSectionsIsoInvariants (SmallEtale.topology B X.1 X.2)
@@ -299,7 +301,7 @@ theorem exists_canonicalSectionsToFibre_eq
   have hy : ∀ g, ConcreteCategory.hom
       (((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).functor.obj
         ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).inverse.obj
-          A)).obj.obj.obj.ρ g)
+          A)).obj.obj.obj.ρ g).asHom
       (c.inv.hom.hom.hom.hom a) = c.inv.hom.hom.hom.hom a := fun g => by
     have := ConcreteCategory.congr_hom (c.inv.hom.hom.hom.comm g) a
     exact this.symm.trans (congrArg (ConcreteCategory.hom c.inv.hom.hom.hom.hom) (ha g))
@@ -331,8 +333,8 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
 /-- The trivial representation acts trivially on its level modules. -/
 theorem levelAbelian_one_rho_apply (k : ℕ) (g : EtaleFundamentalGroup X.1 x) (y) :
     ConcreteCategory.hom ((levelAbelian (1 : EtaleFundamentalGroup X.1 x →* GL (Fin 1) ℤ_[ℓ])
-      continuous_const k).obj.obj.obj.ρ g) y = y := by
-  refine ULift.ext _ _ ?_
+      continuous_const k).obj.obj.obj.ρ g).asHom y = y := by
+  refine ULift.ext ?_
   change levelRepresentation (1 : EtaleFundamentalGroup X.1 x →* GL (Fin 1) ℤ_[ℓ]) k g y.down =
     y.down
   rw [levelRepresentation_apply]
@@ -377,7 +379,7 @@ theorem representationLevelTransition_trivialRepresentationUnitSection (n : ℕ)
   rw [canonicalSectionsToFibre_naturality,
     canonicalSectionsToFibre_trivialRepresentationUnitSection,
     canonicalSectionsToFibre_trivialRepresentationUnitSection]
-  refine ULift.ext _ _ (funext fun _ => ?_)
+  refine ULift.ext (funext fun _ => ?_)
   change levelRingHom (ℓ := ℓ) (n + 1) 1 = 1
   exact map_one _
 
@@ -404,7 +406,7 @@ def trivialLevelModuleHom :
     { hom := 𝟙 _
       comm := fun g => by
         ext y
-        refine ULift.ext _ _ ?_
+        refine ULift.ext ?_
         change y.down =
           levelRepresentation (1 : EtaleFundamentalGroup X.1 x →* GL (Fin 1) ℤ_[ℓ]) k g y.down
         rw [levelRepresentation_apply]
@@ -540,14 +542,7 @@ theorem integralModel_one_etaleFundamentalGroup :
     haveI := compactSpace_etaleFundamentalGroup X.1 x
     integralModel (1 : EtaleFundamentalGroup X.1 x →* GL (Fin 1) ℚ_[ℓ]) continuous_const = 1 := by
   have := compactSpace_etaleFundamentalGroup X.1 x
-  ext g i j
-  have h := congrArg (fun A : GL (Fin 1) ℚ_[ℓ] => A.val i j)
-    (map_integralModel (1 : EtaleFundamentalGroup X.1 x →* GL (Fin 1) ℚ_[ℓ]) continuous_const g)
-  simp only [MonoidHom.one_apply, mul_one, inv_mul_cancel] at h
-  apply Subtype.coe_injective
-  refine h.trans ?_
-  rw [MonoidHom.one_apply, Units.val_one, Units.val_one, Matrix.one_apply, Matrix.one_apply]
-  split_ifs <;> simp
+  exact integralModel_one continuous_const
 
 section LAdic
 

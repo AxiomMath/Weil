@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.LAdicSheaves.IntegralModel
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.RepresentationDualCoefficients
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.RepresentationSheafRationalIntertwiner
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.RepresentationLAdicSheafLevels
@@ -30,11 +31,15 @@ namespace Weil
 theorem integralModel_one {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     [CompactSpace H] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ} (h : Continuous (1 : H →* GL (Fin r) ℚ_[ℓ])) :
     integralModel (1 : H →* GL (Fin r) ℚ_[ℓ]) h = 1 := by
-  ext g a b
-  have hm := congrArg (fun M : GL (Fin r) ℚ_[ℓ] => (M : Matrix (Fin r) (Fin r) ℚ_[ℓ]) a b)
-    (map_integralModel (1 : H →* GL (Fin r) ℚ_[ℓ]) h g)
-  simp only [MonoidHom.one_apply, mul_one, inv_mul_cancel] at hm
-  exact Subtype.ext (hm.trans (by simp [Matrix.one_apply]; split_ifs <;> simp))
+  apply MonoidHom.ext
+  intro g
+  rw [MonoidHom.one_apply]
+  apply Units.ext
+  apply mapMatrix_padicInt_injective
+  have hm := map_integralModel (1 : H →* GL (Fin r) ℚ_[ℓ]) h g
+  rw [MonoidHom.one_apply, mul_one, inv_mul_cancel] at hm
+  rw [Units.val_one, map_one]
+  exact congrArg Units.val hm
 
 /-- **The contragredient of the trivial representation is trivial.** -/
 theorem contragredient_one {G : Type*} [Group G] {n R : Type*} [Fintype n] [DecidableEq n]
